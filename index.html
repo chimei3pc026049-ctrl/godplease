@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神諭之殿 - 全方位命理占卜系統</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 自訂動畫設定 (取代原本的 tailwindcss-animate 外掛) */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(1rem); } to { opacity: 1; transform: translateY(0); } }
+        
+        .animate-fade-in { animation: fadeIn 0.7s ease-out forwards; }
+        .animate-zoom-in { animation: zoomIn 0.5s ease-out forwards; }
+        .animate-slide-up { animation: slideUp 0.7s ease-out forwards; animation-fill-mode: both; }
+        .delay-300 { animation-delay: 300ms; }
+        
+        /* 隱藏捲軸但保留滾動功能 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-300 font-sans selection:bg-amber-500/30 overflow-x-hidden min-h-screen">
+
+    <!-- 儀式感背景光暈 -->
+    <div class="fixed top-[-10%] left-[-10%] w-[40%] h-[40%] bg-indigo-900/20 rounded-full blur-[120px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-amber-900/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+
+    <div class="relative z-10 flex flex-col items-center py-12 px-4 sm:px-6 w-full max-w-4xl mx-auto min-h-screen">
+        
+        <!-- 標題區 -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-serif text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-200 tracking-widest mb-4 drop-shadow-lg">
+                神諭之殿
+            </h1>
+            <p class="text-slate-400 tracking-widest text-sm md:text-base">
+                聚合東西方超凡智慧，為你的迷惘指引方向
+            </p>
+        </header>
+
+        <!-- 導覽列 -->
+        <nav id="tabs" class="bg-slate-900/80 backdrop-blur-md p-1.5 rounded-2xl border border-slate-800 shadow-xl mb-10 w-full max-w-2xl flex flex-wrap sm:flex-nowrap gap-1">
+            <!-- 透過 JS 動態產生 -->
+        </nav>
+
+        <!-- 主要互動區 -->
+        <main id="main-content" class="w-full flex flex-col items-center justify-center min-h-[400px]">
+            <!-- 透過 JS 動態產生 -->
+        </main>
+
+    </div>
+
+    <script>
+        // ----------------------------------------------------
+        // SVG 圖示庫 (對應原本的 Lucide Icons)
+        // ----------------------------------------------------
+        const ICONS = {
+            sun: `<svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`,
+            sparkles: `<svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M3 5h4"/><path d="M19 19v4"/><path d="M17 21h4"/></svg>`,
+            moon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+            flower: `<svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 16.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 1 1 4.5 4.5 4.5 4.5 0 1 1-4.5 4.5Z"/><path d="M12 7.5V9"/><path d="M7.5 12H9"/><path d="M16.5 12H15"/><path d="M12 16.5V15"/><path d="m8 8 1 1"/><path d="m16 16-1-1"/><path d="m8 16 1-1"/><path d="m16 8-1 1"/></svg>`,
+            crown: `<svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.956-.734L2.02 6.02a.5.5 0 0 1 .798-.518l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>`,
+            heart: `<svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`,
+            navigation: `<svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>`,
+            shield: `<svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>`,
+            scale: `<svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-yellow-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>`,
+            circleDot: `<svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/></svg>`,
+            loader2: `<svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`,
+            moonDark: `<svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+            zap: `<svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+            star: `<svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+            globe: `<svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`,
+            // 標題裝飾用
+            sparklesTitle: `<svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-amber-500 mb-2 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M3 5h4"/><path d="M19 19v4"/><path d="M17 21h4"/></svg>`,
+            checkCircle: `<svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>`,
+            scaleSmall: `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>`,
+            compass: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
+            starSmall: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-500/70 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+            spinner: `<svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 animate-spin mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`
+        };
+
+        // ----------------------------------------------------
+        // 資料庫定義
+        // ----------------------------------------------------
+        const TAROT_CARDS = [
+            { name: "愚者 (The Fool)", icon: ICONS.sun, meaning: "無限潛能與全新的開始", advice: ["【心態調整】放下過去的既定框架", "【具體行動】勇敢踏出未知的舒適圈", "【核心建議】保持純粹與好奇的心態面對挑戰"], feasibility: "【高度可行】放手一搏，未知的領域正藏著大好機會與全新的可能。" },
+            { name: "魔術師 (The Magician)", icon: ICONS.sparkles, meaning: "資源具備，化意念為現實", advice: ["【資源盤點】釐清你目前擁有的資源與技能", "【焦點鎖定】專注於當下的目標，切忌分心", "【信心建立】相信自己的創造力足以改變現況"], feasibility: "【絕對可行】資源與能力皆已到位，成敗完全取決於你的執行力。" },
+            { name: "女祭司 (The High Priestess)", icon: ICONS.moon, meaning: "直覺、潛意識與內在智慧", advice: ["【節奏放緩】暫停外在行動，轉向內在反思", "【直覺引導】相信第一直覺，減少過度理性分析", "【靜待時機】有些秘密與真相即將自動揭曉"], feasibility: "【暫且觀望】外在時機未到，需等待更多隱藏的資訊浮現再做決定。" },
+            { name: "皇后 (The Empress)", icon: ICONS.flower, meaning: "豐盛、孕育與無條件的愛", advice: ["【自我滋養】請優先照顧自己的身心靈需求", "【享受當下】感受生活中美好與豐盛的事物", "【柔性包容】用溫和關愛的態度取代嚴厲批判"], feasibility: "【穩健可行】順其自然即可，不需過度用力也能收穫豐盛的成果。" },
+            { name: "皇帝 (The Emperor)", icon: ICONS.crown, meaning: "秩序、權威與結構建立", advice: ["【建立規則】為混亂的現況制定清晰的界線", "【理性主導】收起情緒，用邏輯與效率解決問題", "【承擔責任】展現領導力，做那個下決定的人"], feasibility: "【條件可行】只要建立嚴格的規則與紀律，並強勢主導，計畫就能成。" },
+            { name: "戀人 (The Lovers)", icon: ICONS.heart, meaning: "重大抉擇、價值觀契合與結合", advice: ["【忠於內心】在岔路口，請選擇讓你心動的那條路", "【真誠溝通】在關係中保持坦誠，尋求共識", "【價值對齊】確保你的行動與核心價值觀一致"], feasibility: "【高度可行】這是一個符合你靈魂與核心價值觀的絕佳選擇。" },
+            { name: "戰車 (The Chariot)", icon: ICONS.navigation, meaning: "意志力、克服挑戰與掌控方向", advice: ["【掌控全局】握緊韁繩，不要讓外界干擾你的方向", "【意志堅定】即使面對相反的力量，也要強勢推進", "【保持專注】鎖定目標，用高度的自律迎擊困難"], feasibility: "【強勢可行】即使眼前有重重阻礙，你的意志力也能強行過關。" },
+            { name: "力量 (Strength)", icon: ICONS.shield, meaning: "以柔克剛、內在勇氣與耐心", advice: ["【以柔克剛】用包容與耐心安撫內在或外在的野獸", "【持久抗戰】這不是比拼爆發力，而是考驗耐力", "【相信自己】你擁有的內在力量比你想像的更強大"], feasibility: "【緩步可行】切勿急躁，用柔性手段與極大的耐心慢慢推進即可。" },
+            { name: "正義 (Justice)", icon: ICONS.scale, meaning: "因果法則、客觀平衡與理性裁決", advice: ["【客觀評估】摒除偏見，從雙方角度審視問題", "【權衡利弊】在做出決定前，仔細衡量所有選項", "【承擔後果】種下什麼因，就會得到什麼果"], feasibility: "【中立判定】種瓜得瓜，計畫的成敗完全取決於你之前付出的準備。" },
+            { name: "命運之輪 (Wheel of Fortune)", icon: ICONS.circleDot, meaning: "無法抗拒的轉變與業力循環", advice: ["【順應局勢】接受環境的改變，勿強求控制", "【把握機遇】抓住眼前的機會，這是重要轉捩點", "【保持彈性】低谷之後必迎來高峰，保持樂觀"], feasibility: "【順勢可行】命運的風向已經改變，請順著這波運勢大膽推進。" },
+            { name: "隱士 (The Hermit)", icon: ICONS.loader2, meaning: "孤獨中的追尋與自我沉澱", advice: ["【自我沉澱】暫時遠離人群與外界的喧囂", "【深度探究】深入思考問題的最根本本質", "【向內尋找】成為自己的心靈導師，答案就在心中"], feasibility: "【暫不可行】現在絕對不是向外擴張的時機，請先向內尋找真正的答案。" },
+            { name: "死神 (Death)", icon: ICONS.moonDark, meaning: "必然的結束與深刻的轉化", advice: ["【果斷斷捨離】切斷不再服務於你的人事物", "【接受陣痛】轉化的過程必有不適，請坦然面對", "【迎接新生】結束只是為了騰出空間給新的開始"], feasibility: "【重啟可行】舊模式已死（原計畫不可行），唯有徹底捨棄並改變作法才行得通。" },
+            { name: "高塔 (The Tower)", icon: ICONS.zap, meaning: "突如其來的崩塌與徹底重建", advice: ["【擁抱破壞】接受舊有結構已不再適用的事實", "【迅速止損】不要試圖修補注定毀壞的事物", "【浴火重生】在廢墟中尋找建立新秩序的契機"], feasibility: "【絕對不可行】當前計畫基礎過於脆弱，硬闖只會面臨毀滅性的打擊。" },
+            { name: "星星 (The Star)", icon: ICONS.star, meaning: "充滿希望、療癒與平靜", advice: ["【靈性療癒】給自己足夠的時間修復內在創傷", "【重燃希望】對未來保持樂觀，宇宙正在支持你", "【無私分享】將你的平靜與智慧分享給周遭的人"], feasibility: "【長遠可行】雖然短期內看不到爆發性的結果，但長遠來看充滿無限希望。" },
+            { name: "世界 (The World)", icon: ICONS.globe, meaning: "完美的結局、整合與下一個層次", advice: ["【慶祝成就】肯定自己一路走來的努力與成長", "【階段整合】將過去的經驗融會貫通，形成智慧", "【準備躍升】一個循環已圓滿，準備迎接下個旅程"], feasibility: "【完美可行】一切條件皆已圓滿成熟，這將是一個極度成功的結局。" }
+        ];
+
+        const ASTRO_SIGNS = [
+            "牡羊座", "金牛座", "雙子座", "巨蟹座", "獅子座", "處女座", 
+            "天秤座", "天蠍座", "射手座", "摩羯座", "水瓶座", "雙魚座"
+        ];
+
+        const ASTRO_PLANETS = {
+            "太陽 (核心意志與發光點)": { advice: ["【展現自我】不要隱藏光芒，現在是站上舞台的時刻", "【明確意志】問問自己真正渴望什麼，不要受他人左右", "【建立自信】相信自己具備主導局勢的能力"], feasibility: "【高度可行】大方展現你的企圖心，目前的局勢將由你來主導。" },
+            "月亮 (情緒需求與安全感)": { advice: ["【照顧情緒】正視並接納自己當下的脆弱與不安", "【回歸舒適】退回能給你安全感的環境或人際圈中充電", "【直覺指引】你的感受比邏輯更先知道答案"], feasibility: "【憑直覺行事】若此事讓你感到內在不安即（不可行），若感到平靜則（可行）。" },
+            "水星 (思維邏輯與溝通)": { advice: ["【釐清思緒】將腦中混亂的想法寫下來，建立邏輯框架", "【有效溝通】確保你的訊息被正確理解，避免資訊落差", "【彈性變通】保持學習心態，吸收新資訊來解決問題"], feasibility: "【評估後可行】只要邏輯與計畫周密，且確保溝通無礙，就能順利推進。" },
+            "金星 (價值觀與人際魅力)": { advice: ["【創造和諧】用柔軟、討喜的方式去協商，而非硬碰硬", "【審視價值】重新評估這件事對你是否具有真正的價值或美感", "【吸引力法則】你散發什麼頻率，就會吸引什麼樣的人事物"], feasibility: "【和諧可行】只要這個決定能為雙方帶來價值與愉悅感，這個方向就是對的。" },
+            "火星 (行動與衝突)": { advice: ["【果斷出擊】現在需要的是執行力，而非永無止境的計畫", "【良性競爭】將衝突轉化為驅動力，但避免無謂的意氣之爭", "【能量釋放】透過高強度的行動或運動來消耗焦慮"], feasibility: "【極度可行】不要再猶豫了，用最快的速度與爆發力去執行就是唯一正解。" },
+            "木星 (擴張與幸運)": { advice: ["【視野開闊】適合規劃長遠目標，不要被眼前的細節侷限", "【把握機遇】貴人運旺盛，請大方展現你的才華", "【防範盲目】注意資源過度消耗或盲目樂觀的風險"], feasibility: "【樂觀可行】宇宙正在為你的擴張開綠燈，請大膽跨出舒適圈。" },
+            "土星 (考驗與責任)": { advice: ["【務實築基】拒絕捷徑，現在是檢驗你基礎功夫的時刻", "【承擔責任】勇敢面對之前逃避的問題，將獲得實質成長", "【耐心沉澱】進度緩慢是正常的，請保持規律的步調"], feasibility: "【艱難但可行】這將是一場長期的考驗，沒有捷徑，只有按部就班才能成功。" },
+            "天王星 (突變與革新)": { advice: ["【擁抱未知】計畫趕不上變化，請隨時準備Plan B", "【突破框架】用顛覆性的思維來解決當前的停滯", "【尋求獨立】擺脫依賴，現在是展現你個人獨特性的時機"], feasibility: "【變革可行】傳統的方法已徹底失效，唯有用顛覆性的作法才能闖出一條路。" },
+            "海王星 (直覺與迷惘)": { advice: ["【傾聽直覺】當理智無法判斷時，請相信你內心的微小聲音", "【藝術療癒】透過音樂、繪畫或冥想來釋放潛意識的壓力", "【釐清界線】小心過度共情而被他人的情緒綁架"], feasibility: "【暫緩判定】目前局勢充滿迷霧與不實的幻想，建議等看清現實再展開行動。" },
+            "冥王星 (毀滅與重生)": { advice: ["【徹底斷捨離】割捨掉那些已經腐敗、不再成長的關係或習慣", "【深度挖掘】問題的核心比表面看來更深，請勇敢探究真相", "【接受轉化】不要抗拒改變，每一次的陣痛都是為了蛻變"], feasibility: "【破壞後可行】常規方式已死（不可行），只有徹底捨棄原有計畫並在廢墟上重建才有可能。" }
+        };
+
+        const ASTRO_DOMAINS = [
+            "事業與世俗成就板塊", "潛意識與深層恐懼", "人際與情感連結網絡", "個人價值與財務結構", 
+            "創造力表現與戀愛偏好", "日常秩序與身心健康", "一對一合作與伴侶關係", "深層轉化與共享資源", 
+            "高等哲學與長途遠行", "事業藍圖與社會地位", "群體網絡與社會願景", "潛意識與靈性隱密處"
+        ];
+
+        const EASTERN_WISDOM = [
+            { theme: "剝極必復 (否極泰來)", logic: "陰陽消長邏輯：事物發展到極點必會反轉。", analysis: "目前局勢處於能量最低點，但這意味著下跌空間已盡，轉機即將浮現。", steps: ["【接納現況】承認目前處於低谷或停滯的事實。", "【休養生息】減少無謂的資源消耗，將焦點放回自身。", "【伺機而動】等待下一次微小的正向轉機出現時再順勢行動。"], feasibility: "【即將可行】最壞的狀況已過，請先穩住陣腳，準備迎接即將到來的轉機。" },
+            { theme: "上善若水 (道法自然)", logic: "老子智慧：最高境界的策略如同水一般柔軟卻無堅不摧。", analysis: "當前遇到強大阻力，硬碰硬只會兩敗俱傷，需採用柔性策略。", steps: ["【避免衝突】不要與當前的阻力或對手正面交鋒。", "【迂迴前進】尋找其他替代途徑或繞道達成目標。", "【適應環境】放下身段，如水一般適應當前的容器與變化。"], feasibility: "【迂迴可行】正面硬衝絕對不可行，必須採取柔軟、妥協或繞道的手段才能達成。" },
+            { theme: "乾為天 (天行健)", logic: "易經第一卦：至剛至陽，動能達到巔峰。", analysis: "當前局勢充滿強大動能，是發起行動、展現實力的最佳時機。", steps: ["【主動出擊】不要猶豫，果斷採取行動奪取先機。", "【自強不息】保持高強度的努力與毅力，不可懈怠。", "【引領全局】承擔領導責任，你的自信將感染周圍。"], feasibility: "【極度可行】個人能量已達巔峰，此時不衝更待何時？請全力以赴。" },
+            { theme: "天地交泰 (上下和睦)", logic: "易經第十一卦：陰陽之氣交融，事物通達無阻。", analysis: "這是最為和諧順暢的時刻，溝通無礙，資源互通有無。", steps: ["【建立連結】積極與他人溝通合作，尋求共贏的機會。", "【順水推舟】局勢大好，可大膽推進擱置已久的計畫。", "【居安思危】在平順中仍要保持警覺，避免驕傲懈怠。"], feasibility: "【暢通可行】天時地利人和皆已具備，沒有任何阻礙，請全速前進。" },
+            { theme: "天地不交 (否卦閉塞)", logic: "易經第十二卦：陰陽隔離，氣場互不相通。", analysis: "目前處於溝通斷層或資源卡關的狀態，雙方沒有交集，難以推進。", steps: ["【停止內耗】既然無法溝通，就暫停無效的爭論與推進。", "【獨善其身】回歸自己的專業與原則，不隨波逐流。", "【等待破冰】靜待大環境的氛圍改變，切勿強求突破。"], feasibility: "【不可行】當前溝通與資源完全斷層，強求只會白費力氣，請果斷暫停。" },
+            { theme: "地山謙 (謙受益)", logic: "易經第十五卦：內蘊深厚卻外表平實，吉無不利。", analysis: "即使你目前佔據優勢或才華洋溢，太過張揚反而會招致反撲。", steps: ["【隱藏鋒芒】低調行事，將功勞歸於團隊或環境。", "【虛心求教】多聆聽他人的意見，即使你認為自己是對的。", "【蓄積實力】利用低調的時期暗中充實自己的底蘊。"], feasibility: "【低調可行】只要保持絕對的謙卑且不張揚，事情就能順利推展。" },
+            { theme: "一陽來復 (生機萌發)", logic: "易經第二十四卦：經歷嚴冬後，一線陽氣悄然回歸。", analysis: "最壞的狀況已經過去，微小的希望與轉機剛剛萌芽。", steps: ["【細心呵護】小心保護剛出現的機會，切勿拔苗助長。", "【逐步復甦】不要立刻全面衝刺，應按部就班恢復節奏。", "【修補過往】利用這個時期修復之前的創傷或損失。"], feasibility: "【初步可行】可以開始微幅推進與測試，但還不到全面押注的時候。" },
+            { theme: "棟撓之危 (大過卦)", logic: "易經第二十八卦：棟樑彎曲，負載超過極限。", analysis: "目前的壓力、責任或期望已經超出了你能承受的安全範圍。", steps: ["【緊急減壓】立刻卸下不必要的重擔，拒絕新的要求。", "【尋求外援】承認自己無法獨自支撐，需要他人的分擔。", "【非常手段】常規方法已失效，需採取大膽的非常措施。"], feasibility: "【不可行】當前負載已嚴重超標，硬撐只會壓垮自己，必須立即減壓。" },
+            { theme: "重重險陷 (坎為水)", logic: "易經第二十九卦：危機四伏，深陷泥沼難以脫身。", analysis: "這是一段艱難的考驗期，外部環境充滿不可控的風險。", steps: ["【保持冷靜】在險境中越是慌亂，越容易越陷越深。", "【堅定信念】只要內心不崩潰，就有機會找到出口。", "【謹慎試探】步步為營，不要做出輕率的重大決定。"], feasibility: "【極不可行】前方危機四伏，當前首要任務是保全實力，切勿輕舉妄動。" },
+            { theme: "附麗明照 (離為火)", logic: "易經第三十卦：火需依附可燃物才能持續發光。", analysis: "你的才華與點子需要找到正確的平台或靠山才能大放異彩。", steps: ["【尋找舞台】主動尋求能讓你發揮的組織、團隊或貴人。", "【保持熱情】讓自己的能量持續燃燒，感染周圍的人。", "【明辨是非】如同火光照亮黑暗，需看清局勢的真偽。"], feasibility: "【借力可行】單打獨鬥絕對行不通，必須找到對的平台或貴人依附才能成事。" },
+            { theme: "水雷屯 (萬物始生)", logic: "易經第三卦：動乎險中，新生事物剛萌芽時必遇艱難。", analysis: "這是一個全新的開始，但阻礙重重，猶如幼苗破土般費力。", steps: ["【建立根基】不要急於求成，首要任務是站穩腳步。", "【尋求庇護】尋找有經驗的前輩或強大的靠山提供指引。", "【堅忍不拔】初期的挫折是常態，請保持耐心度過陣痛期。"], feasibility: "【艱難可行】萬事起頭難，雖然過程痛苦，但只要撐過初期的陣痛就能建立根基。" }
+        ];
+
+        const BWA_BUE_POEMS = {
+            sheng: ["「雲開月出正分明，不須進退向前程。」", "「長江風浪漸漸靜，于今得進可安寧。」", "「財中漸漸見分明，花開花謝結子成。」", "「福如東海壽如山，君爾何須嘆苦難。」", "「靈雞漸漸見分明，凡事且看子丑寅。」"],
+            xiao: ["「欲求心事喜重重，目前無事且從容。」", "「勸君把定心莫虛，前途清吉得安時。」", "「看君來問心裡事，積善之家慶有餘。」", "「總是前途莫心勞，求神問佛枉是多。」", "「命內正逢羅孛關，用盡心機總未休。」"],
+            yin: ["「風恬浪靜可行舟，切忌中途又遇風。」", "「危險高山行過盡，莫嫌此路有重重。」", "「出外不可見陰人，必防小人暗欺騙。」", "「蛇身意欲變成龍，只恐命內運未通。」", "「前途功名未得意，只恐命內有交加。」"]
+        };
+
+        const BWA_BUE_RESULTS = [
+            { id: 'sheng', name: "聖筊 (允筊)", meaning: "神明同意、肯定你的想法", advice: ["【順勢而為】計畫可行，請安心執行", "【保持敬畏】感恩神明指引，勿過度驕傲"], feasibility: "【高度可行】天時地利皆合，神明允准，請放心大膽推進。" },
+            { id: 'xiao', name: "笑筊", meaning: "神明笑而不答，情況未明", advice: ["【重新釐清】你的問題可能不夠明確，請重新組織", "【時機未到】目前機緣未成熟，建議暫緩行動"], feasibility: "【暫緩判定】變數仍多，當前時機與機緣尚不成熟，建議再觀望。" },
+            { id: 'yin', name: "陰筊 (蓋筊)", meaning: "神明不認同、否定", advice: ["【立即停損】此路不通，強求將帶來凶險", "【轉換方向】請重新思考其他替代方案"], feasibility: "【絕對不可行】前途險阻，神明示警，建議立即停損或轉換方向。" }
+        ];
+
+        const TABS = [
+            { id: 'bwa-bue', name: '傳統擲筊' },
+            { id: 'tarot', name: '塔羅指引' },
+            { id: 'eastern', name: '東方易理' },
+            { id: 'astrology', name: '星象占星' }
+        ];
+
+        // ----------------------------------------------------
+        // 狀態管理 (State)
+        // ----------------------------------------------------
+        let state = {
+            activeTab: 'bwa-bue',
+            isAnimating: false,
+            result: null,
+            selectedSign: '牡羊座',
+            question: ''
+        };
+
+        // ----------------------------------------------------
+        // UI 渲染函數
+        // ----------------------------------------------------
+        const tabsContainer = document.getElementById('tabs');
+        const mainContent = document.getElementById('main-content');
+
+        function renderTabs() {
+            tabsContainer.innerHTML = TABS.map(tab => `
+                <button
+                    onclick="switchTab('${tab.id}')"
+                    class="flex-1 py-3 px-2 text-sm md:text-base rounded-xl tracking-wider transition-all duration-300 whitespace-nowrap ${
+                        state.activeTab === tab.id 
+                        ? 'bg-slate-800 text-amber-300 shadow-md border border-slate-700/50' 
+                        : 'text-slate-500 hover:text-slate-300 hover:bg-slate-800/50'
+                    }"
+                >
+                    ${tab.name}
+                </button>
+            `).join('');
+        }
+
+        function switchTab(tabId) {
+            if (state.isAnimating) return;
+            state.activeTab = tabId;
+            state.result = null;
+            renderTabs();
+            renderMain();
+        }
+
+        function updateState(key, value) {
+            state[key] = value;
+            renderMain();
+        }
+
+        function renderMain() {
+            if (state.result) {
+                renderResultView();
+            } else {
+                renderInputView();
+            }
+        }
+
+        function renderInputView() {
+            let extraHTML = '';
+            if (state.activeTab === 'astrology') {
+                const options = ASTRO_SIGNS.map(sign => 
+                    `<option value="${sign}" ${state.selectedSign === sign ? 'selected' : ''}>${sign}</option>`
+                ).join('');
+                extraHTML = `
+                    <div class="mb-2 text-center w-full">
+                        <label class="block text-slate-400 mb-2 tracking-widest text-sm">請選擇你的太陽星座</label>
+                        <select 
+                            onchange="state.selectedSign = this.value"
+                            class="bg-slate-900 border border-slate-700 text-slate-200 rounded-lg px-6 py-3 outline-none focus:border-indigo-500 transition-colors cursor-pointer text-center tracking-widest appearance-none shadow-inner w-full sm:w-auto"
+                        >
+                            ${options}
+                        </select>
+                    </div>
+                `;
+            }
+
+            const buttonText = state.isAnimating ? '感應宇宙中...' : '誠心叩問';
+            const buttonStateClass = state.isAnimating ? 'opacity-80 scale-95 cursor-not-allowed' : 'hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(251,191,36,0.5)] cursor-pointer';
+
+            mainContent.innerHTML = `
+                <div class="flex flex-col items-center space-y-6 animate-fade-in w-full max-w-md px-4">
+                    <div class="w-full relative group">
+                        <div class="absolute inset-0 bg-amber-500/10 rounded-xl blur-md opacity-0 transition-opacity duration-500 pointer-events-none" id="textarea-glow"></div>
+                        <textarea
+                            oninput="state.question = this.value"
+                            onfocus="document.getElementById('textarea-glow').classList.replace('opacity-0', 'opacity-100')"
+                            onblur="document.getElementById('textarea-glow').classList.replace('opacity-100', 'opacity-0')"
+                            placeholder="請在心中默念，並寫下您的困惑..."
+                            class="w-full bg-slate-900/80 border border-slate-700 text-slate-200 rounded-xl px-4 py-4 outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-all resize-none placeholder:text-slate-500 tracking-widest text-center shadow-inner relative z-10 min-h-[100px] text-sm md:text-base"
+                            maxlength="200"
+                            ${state.isAnimating ? 'disabled' : ''}
+                        >${state.question}</textarea>
+                    </div>
+
+                    ${extraHTML}
+                    
+                    <button
+                        onclick="handleDivination()"
+                        ${state.isAnimating ? 'disabled' : ''}
+                        class="relative group overflow-hidden rounded-full p-[2px] transition-all duration-500 ${buttonStateClass}"
+                    >
+                        <div class="absolute inset-0 bg-gradient-to-r from-amber-600 via-yellow-400 to-amber-600 rounded-full animate-[spin_4s_linear_infinite] opacity-50 group-hover:opacity-100"></div>
+                        <div class="relative bg-slate-950 rounded-full px-12 py-5 border border-slate-800/50">
+                            <span class="text-xl md:text-2xl font-serif tracking-[0.2em] text-amber-200/90 group-hover:text-amber-100 transition-colors">
+                                ${buttonText}
+                            </span>
+                        </div>
+                    </button>
+
+                    ${state.isAnimating ? `
+                        <div class="flex flex-col items-center mt-8 text-indigo-400 animate-pulse">
+                            ${ICONS.spinner}
+                            <p class="tracking-widest text-sm text-indigo-300">正在連結潛意識與星象軌跡</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // 共用的 Header 產生器
+        function getResultHeaderHTML(title) {
+            let questionHTML = '';
+            if (state.question.trim()) {
+                questionHTML = `
+                    <div class="w-full max-w-md bg-slate-950/40 px-4 py-3 rounded-lg border border-slate-800/50 mt-2 text-center shadow-inner">
+                        <span class="text-xs text-amber-500/70 tracking-widest block mb-1">【所問之事】</span>
+                        <p class="text-slate-300 tracking-wider italic text-sm">「${state.question}」</p>
+                    </div>
+                `;
+            }
+            return `
+                <div class="flex flex-col items-center justify-center mb-6 w-full">
+                    ${ICONS.sparklesTitle}
+                    <h3 class="text-xl md:text-2xl font-serif text-slate-200 tracking-[0.2em]">${title}</h3>
+                    <div class="w-24 h-px bg-gradient-to-r from-transparent via-amber-500/50 to-transparent mt-4 mb-4"></div>
+                    ${questionHTML}
+                </div>
+            `;
+        }
+
+        // 共用的最終判定產生器
+        function getFeasibilityHTML(text) {
+            if (!text) return '';
+            const [tagPart, desc] = text.split('】');
+            const tag = tagPart + '】';
+            return `
+                <div class="mt-8 border-t border-slate-700/50 pt-6 animate-slide-up delay-300">
+                    <div class="bg-gradient-to-r from-amber-900/30 via-slate-900/80 to-amber-900/30 p-5 rounded-xl border border-amber-500/40 flex flex-col md:flex-row items-center md:items-start gap-4 shadow-[0_0_25px_-5px_rgba(245,158,11,0.25)] relative overflow-hidden">
+                        <!-- 光暈特效 -->
+                        <div class="absolute top-0 left-0 w-1 h-full bg-amber-500"></div>
+                        
+                        <div class="flex-shrink-0 bg-amber-950/50 p-3 rounded-full border border-amber-500/50 mt-1">
+                            ${ICONS.scaleSmall}
+                        </div>
+                        
+                        <div class="text-center md:text-left flex-1">
+                            <h4 class="text-xs text-amber-500/80 tracking-[0.2em] mb-2 font-medium flex items-center justify-center md:justify-start">
+                                ${ICONS.checkCircle} 神諭最終判定
+                            </h4>
+                            <p class="text-slate-200 tracking-wide leading-relaxed text-sm md:text-base">
+                                <span class="font-bold text-amber-300 mr-1 text-base">${tag}</span>${desc}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function resetDivination() {
+            state.result = null;
+            renderMain();
+        }
+
+        // 渲染結果視圖
+        function renderResultView() {
+            const res = state.result;
+            let contentHTML = '';
+
+            // --- 傳統擲筊 ---
+            if (state.activeTab === 'bwa-bue') {
+                const adviceHTML = res.advice.map(item => {
+                    const [title, desc] = item.split('】');
+                    return `
+                    <li class="flex flex-col text-slate-300 bg-slate-800/30 p-3 rounded border border-slate-700/50">
+                        <span class="text-amber-200 font-medium mb-1">${title}】</span>
+                        <span class="text-slate-300 text-sm">${desc}</span>
+                    </li>`;
+                }).join('');
+
+                contentHTML = `
+                    <div class="max-w-md w-full bg-slate-900/60 backdrop-blur-md border border-red-900/30 rounded-2xl p-8 animate-zoom-in flex flex-col">
+                        ${getResultHeaderHTML("神明指示")}
+                        <div class="text-center space-y-6 flex-1">
+                            <h3 class="text-4xl font-bold tracking-widest text-red-500 drop-shadow-sm">${res.name}</h3>
+                            <p class="text-lg text-slate-300 bg-red-950/30 py-3 rounded-lg border border-red-900/50">${res.meaning}</p>
+                            
+                            <div class="bg-slate-950/60 p-4 rounded-lg border border-red-900/40 relative overflow-hidden">
+                                <div class="absolute top-0 left-0 w-1 h-full bg-red-800"></div>
+                                <p class="text-red-400 text-sm tracking-[0.3em] mb-2 font-medium">【神明賜籤】</p>
+                                <p class="text-slate-200 font-serif tracking-widest text-lg">${res.poem}</p>
+                            </div>
+
+                            <div class="text-left mt-6">
+                                <h4 class="text-sm text-red-400 tracking-widest mb-3 border-l-2 border-red-500 pl-3">神明提點</h4>
+                                <ul class="space-y-3">
+                                    ${adviceHTML}
+                                </ul>
+                            </div>
+                        </div>
+                        ${getFeasibilityHTML(res.feasibility)}
+                        <div class="mt-8 text-center">
+                            <button onclick="resetDivination()" class="px-6 py-2 border border-slate-600 rounded-full text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors tracking-widest text-sm">再次請示</button>
+                        </div>
+                    </div>
+                `;
+            } 
+            // --- 塔羅指引 ---
+            else if (state.activeTab === 'tarot') {
+                const adviceHTML = res.advice.map(item => {
+                    const [title, desc] = item.split('】');
+                    return `
+                    <li class="flex items-start space-x-3 text-slate-300 bg-slate-800/40 p-4 rounded border border-slate-700/50">
+                        ${ICONS.starSmall}
+                        <div class="tracking-wide">
+                            <span class="text-indigo-300 font-medium mr-2">${title}】</span>
+                            <span class="text-slate-300 text-sm leading-relaxed block mt-1">${desc}</span>
+                        </div>
+                    </li>`;
+                }).join('');
+
+                contentHTML = `
+                    <div class="max-w-2xl w-full bg-slate-900/60 backdrop-blur-md border border-indigo-900/30 rounded-2xl p-8 animate-zoom-in flex flex-col">
+                        ${getResultHeaderHTML("塔羅啟示")}
+                        <div class="flex flex-col md:flex-row gap-8 items-center md:items-start flex-1">
+                            <div class="flex flex-col items-center bg-slate-950/50 p-6 rounded-xl border border-indigo-900/50 min-w-[200px]">
+                                <div class="mb-4 p-4 rounded-full bg-slate-800/50 border border-slate-700 shadow-[0_0_30px_-5px_rgba(99,102,241,0.3)]">
+                                    ${res.icon}
+                                </div>
+                                <h3 class="text-xl font-bold text-amber-200 tracking-wider mb-2 text-center">${res.name}</h3>
+                                <p class="text-sm text-indigo-300 text-center">${res.meaning}</p>
+                            </div>
+                            
+                            <div class="flex-1 w-full">
+                                <h4 class="text-sm text-indigo-300 tracking-widest mb-4 border-l-2 border-indigo-500 pl-3">具體行動建議</h4>
+                                <ul class="space-y-3">
+                                    ${adviceHTML}
+                                </ul>
+                            </div>
+                        </div>
+                        ${getFeasibilityHTML(res.feasibility)}
+                        <div class="mt-8 text-center">
+                            <button onclick="resetDivination()" class="px-6 py-2 border border-slate-600 rounded-full text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors tracking-widest text-sm">重新抽牌</button>
+                        </div>
+                    </div>
+                `;
+            }
+            // --- 東方易理 ---
+            else if (state.activeTab === 'eastern') {
+                const stepsHTML = res.steps.map((step, idx) => {
+                    const [title, desc] = step.split('】');
+                    return `
+                    <li class="flex items-start space-x-4 bg-slate-900/50 p-4 rounded-lg border border-slate-800">
+                        <div class="w-8 h-8 rounded-full bg-emerald-900/50 text-emerald-400 flex items-center justify-center text-sm border border-emerald-700/50 shrink-0 mt-0.5">
+                            ${idx + 1}
+                        </div>
+                        <div class="tracking-wide leading-relaxed">
+                            <span class="text-amber-200 font-medium block mb-1">${title}】</span>
+                            <span class="text-slate-300 text-sm">${desc}</span>
+                        </div>
+                    </li>`;
+                }).join('');
+
+                contentHTML = `
+                    <div class="max-w-2xl w-full bg-slate-900/60 backdrop-blur-md border border-emerald-900/30 rounded-2xl p-8 animate-zoom-in flex flex-col">
+                        ${getResultHeaderHTML("東方智慧指引")}
+                        <div class="space-y-8 flex-1">
+                            <div class="text-center space-y-4">
+                                <span class="inline-block px-4 py-1 rounded-full bg-emerald-900/30 text-emerald-400 text-sm tracking-widest border border-emerald-700/50 mb-2">易理格局</span>
+                                <h3 class="text-3xl md:text-4xl font-serif tracking-widest text-amber-300">${res.theme}</h3>
+                                <div class="bg-emerald-950/40 p-5 rounded-lg border border-emerald-800/30 text-left max-w-lg mx-auto shadow-inner">
+                                    <p class="text-emerald-400 text-sm tracking-widest mb-2 font-medium">【底層邏輯】</p>
+                                    <p class="text-slate-300 tracking-wider mb-4 text-sm">${res.logic}</p>
+                                    <div class="w-full h-px bg-emerald-800/30 mb-4"></div>
+                                    <p class="text-emerald-400 text-sm tracking-widest mb-2 font-medium">【局勢解析】</p>
+                                    <p class="text-slate-300 tracking-wider text-sm">${res.analysis}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-slate-950/80 p-6 rounded-xl border border-slate-700 shadow-inner">
+                                <h4 class="text-sm text-emerald-400 tracking-widest mb-5 flex items-center">
+                                    ${ICONS.compass} 破局策略 (條列重點)
+                                </h4>
+                                <ul class="space-y-4">
+                                    ${stepsHTML}
+                                </ul>
+                            </div>
+                        </div>
+                        ${getFeasibilityHTML(res.feasibility)}
+                        <div class="mt-8 text-center">
+                            <button onclick="resetDivination()" class="px-6 py-2 border border-slate-600 rounded-full text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors tracking-widest text-sm">重新推演</button>
+                        </div>
+                    </div>
+                `;
+            }
+            // --- 星象占星 ---
+            else if (state.activeTab === 'astrology') {
+                const adviceHTML = res.advice.map(adv => {
+                    const [title, desc] = adv.split('】');
+                    return `
+                    <div class="bg-slate-800/40 p-4 rounded-lg border border-slate-700/50 text-slate-200 tracking-wide text-sm flex items-start shadow-sm">
+                        <span class="text-blue-400 mr-3 mt-0.5">✦</span>
+                        <div>
+                            <span class="text-blue-300 font-medium mr-2 block mb-1">${title}】</span>
+                            <span class="text-slate-300">${desc}</span>
+                        </div>
+                    </div>`;
+                }).join('');
+
+                contentHTML = `
+                    <div class="max-w-2xl w-full bg-slate-900/60 backdrop-blur-md border border-blue-900/30 rounded-2xl p-8 animate-zoom-in flex flex-col">
+                        ${getResultHeaderHTML("星象軌跡分析")}
+                        <div class="grid md:grid-cols-3 gap-6 flex-1">
+                            <div class="md:col-span-1 bg-blue-950/30 border border-blue-900/50 rounded-xl p-6 flex flex-col justify-center items-center text-center space-y-4 shadow-inner">
+                                <div class="text-sm text-blue-400 tracking-widest">當前觀測星座</div>
+                                <div class="text-3xl font-serif text-slate-200">${res.sign}</div>
+                                <div class="w-full h-px bg-blue-800/30"></div>
+                                <div class="text-sm text-blue-400 tracking-widest">近期運勢焦點</div>
+                                <div class="text-xl font-medium text-amber-300 leading-tight">${res.focus}</div>
+                            </div>
+                            
+                            <div class="md:col-span-2">
+                                <h4 class="text-sm text-blue-300 tracking-widest mb-4 flex items-center border-l-2 border-blue-500 pl-3">
+                                    宇宙具體建議
+                                </h4>
+                                <div class="space-y-4">
+                                    ${adviceHTML}
+                                </div>
+                            </div>
+                        </div>
+                        ${getFeasibilityHTML(res.feasibility)}
+                        <div class="mt-8 text-center">
+                            <button onclick="resetDivination()" class="px-6 py-2 border border-slate-600 rounded-full text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors tracking-widest text-sm">觀測其他星座</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            mainContent.innerHTML = contentHTML;
+        }
+
+        // ----------------------------------------------------
+        // 業務邏輯
+        // ----------------------------------------------------
+        function handleDivination() {
+            updateState('isAnimating', true);
+
+            setTimeout(() => {
+                let finalResult = null;
+                if (state.activeTab === 'bwa-bue') {
+                    const baseResult = BWA_BUE_RESULTS[Math.floor(Math.random() * BWA_BUE_RESULTS.length)];
+                    const poems = BWA_BUE_POEMS[baseResult.id];
+                    const randomPoem = poems[Math.floor(Math.random() * poems.length)];
+                    finalResult = { ...baseResult, poem: randomPoem };
+                } else if (state.activeTab === 'tarot') {
+                    finalResult = TAROT_CARDS[Math.floor(Math.random() * TAROT_CARDS.length)];
+                } else if (state.activeTab === 'eastern') {
+                    finalResult = EASTERN_WISDOM[Math.floor(Math.random() * EASTERN_WISDOM.length)];
+                } else if (state.activeTab === 'astrology') {
+                    const planets = Object.keys(ASTRO_PLANETS);
+                    const currentPlanet = planets[Math.floor(Math.random() * planets.length)];
+                    const currentDomain = ASTRO_DOMAINS[Math.floor(Math.random() * ASTRO_DOMAINS.length)];
+                    
+                    finalResult = {
+                        sign: state.selectedSign,
+                        focus: `${currentPlanet.split(' ')[0]} 正在影響你的 <br/> <span class="text-lg text-amber-100 mt-2 block">${currentDomain}</span>`,
+                        advice: ASTRO_PLANETS[currentPlanet].advice,
+                        feasibility: ASTRO_PLANETS[currentPlanet].feasibility
+                    };
+                }
+                
+                state.result = finalResult;
+                state.isAnimating = false;
+                renderMain();
+            }, 2500); // 延長動畫時間增加儀式感
+        }
+
+        // ----------------------------------------------------
+        // 初始化
+        // ----------------------------------------------------
+        renderTabs();
+        renderMain();
+
+    </script>
+</body>
+</html>
